@@ -1,0 +1,430 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AttendEase - Attendance Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">A</div>
+            <div>
+                <h2>AttendEase</h2>
+                <small>Attendance System</small>
+            </div>
+        </div>
+
+        <div class="menu-title">MAIN MENU</div>
+
+        <button class="nav-btn active" data-page="dashboard">▦ Dashboard</button>
+        <button class="nav-btn" data-page="students">♙ Students</button>
+        <button class="nav-btn" data-page="import-data">⇧ Import Student Data</button>
+        <button class="nav-btn" data-page="attendance">✓ Mark Attendance</button>
+        <button class="nav-btn" data-page="records">▤ Attendance Records</button>
+        <button class="nav-btn" data-page="analysis">📊 Attendance Analysis</button>
+
+        <div class="sidebar-footer">
+            <div class="avatar">AD</div>
+            <div>
+                <strong>Administrator</strong>
+                <small>System Manager</small>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1 id="page-title">Dashboard</h1>
+                <p>Manage students and attendance efficiently.</p>
+            </div>
+            <div class="top-date">
+                📅 <strong id="today-date"></strong>
+            </div>
+        </header>
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="page active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">♙</div>
+                    <p>Total Students</p>
+                    <h2 id="total-students">0</h2>
+                    <small>Registered students</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">✓</div>
+                    <p>Present Today</p>
+                    <h2 id="total-present">0</h2>
+                    <small>Present students</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon red">✕</div>
+                    <p>Absent Today</p>
+                    <h2 id="total-absent">0</h2>
+                    <small>Absent students</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon orange">◷</div>
+                    <p>Attendance Rate</p>
+                    <h2 id="attendance-rate">0%</h2>
+                    <small>Today's attendance</small>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Today's Attendance</h2>
+                        <p>Overview of student attendance</p>
+                    </div>
+                    <button class="primary-btn" onclick="showPage('attendance')">
+                        + Mark Attendance
+                    </button>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Roll No.</th>
+                                <th>Student Name</th>
+                                <th>Class</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashboard-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- STUDENTS -->
+        <section id="students" class="page">
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Student Management</h2>
+                        <p>Add, edit and manage student information</p>
+                    </div>
+                    <button class="primary-btn" onclick="openStudentModal()">
+                        + Add Student
+                    </button>
+                </div>
+
+                <div class="toolbar">
+                    <input id="student-search"
+                           placeholder="Search name, roll number or class..."
+                           oninput="renderStudents()">
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Roll No.</th>
+                                <th>Student Name</th>
+                                <th>Email</th>
+                                <th>Class</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="students-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- IMPORT DATA -->
+        <section id="import-data" class="page">
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Import Student Dataset</h2>
+                        <p>Upload CSV or Excel student data</p>
+                    </div>
+                </div>
+
+                <div class="import-box">
+                    <div class="upload-icon">📁</div>
+                    <h3>Upload Student Dataset</h3>
+                    <p>Supported formats: CSV, XLSX, XLS</p>
+
+                    <input type="file" id="student-file"
+                           accept=".csv,.xlsx,.xls">
+
+                    <div class="import-buttons">
+                        <button class="primary-btn" onclick="importStudents()">
+                            Import Student Data
+                        </button>
+
+                        <button class="secondary-btn" onclick="downloadSampleCSV()">
+                            Download Sample CSV
+                        </button>
+
+                        <button class="secondary-btn" onclick="loadSampleStudents()">
+                            Load Sample Students
+                        </button>
+                    </div>
+
+                    <small class="format-note">
+                        Required columns: Roll Number, Student Name, Email, Class
+                    </small>
+                </div>
+
+                <div class="panel-header">
+                    <div>
+                        <h2>Dataset Preview</h2>
+                        <p>Imported student records</p>
+                    </div>
+                    <span class="record-count" id="import-count">0 Students</span>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Roll No.</th>
+                                <th>Student Name</th>
+                                <th>Email</th>
+                                <th>Class</th>
+                            </tr>
+                        </thead>
+                        <tbody id="import-preview"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ATTENDANCE -->
+        <section id="attendance" class="page">
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Mark Attendance</h2>
+                        <p>Select a date and mark student attendance</p>
+                    </div>
+                </div>
+
+                <div class="toolbar attendance-toolbar">
+                    <label>
+                        Attendance Date
+                        <input type="date" id="attendance-date"
+                               onchange="renderAttendance()">
+                    </label>
+
+                    <label>
+                        Search Student
+                        <input type="text" id="attendance-search"
+                               placeholder="Search student..."
+                               oninput="renderAttendance()">
+                    </label>
+
+                    <button class="secondary-btn" onclick="markAll('Present')">
+                        Mark All Present
+                    </button>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Roll No.</th>
+                                <th>Student Name</th>
+                                <th>Class</th>
+                                <th>Attendance Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendance-table"></tbody>
+                    </table>
+                </div>
+
+                <div class="save-area">
+                    <button class="primary-btn" onclick="saveAttendance()">
+                        Save Attendance
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- RECORDS -->
+        <section id="records" class="page">
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Attendance Records</h2>
+                        <p>View and export saved attendance</p>
+                    </div>
+                    <button class="primary-btn" onclick="exportCSV()">
+                        ↓ Export CSV
+                    </button>
+                </div>
+
+                <div class="toolbar">
+                    <label>
+                        Select Date
+                        <input type="date" id="records-date"
+                               onchange="renderRecords()">
+                    </label>
+
+                    <label>
+                        Filter Status
+                        <select id="records-filter" onchange="renderRecords()">
+                            <option value="All">All Statuses</option>
+                            <option value="Present">Present</option>
+                            <option value="Absent">Absent</option>
+                            <option value="Late">Late</option>
+                        </select>
+                    </label>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Roll No.</th>
+                                <th>Student Name</th>
+                                <th>Class</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="records-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ANALYSIS -->
+        <section id="analysis" class="page">
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Attendance Analysis</h2>
+                        <p>Analyze attendance performance by date range</p>
+                    </div>
+                    <button class="primary-btn" onclick="renderAnalysis()">
+                        Analyze Attendance
+                    </button>
+                </div>
+
+                <div class="toolbar">
+                    <label>
+                        From Date
+                        <input type="date" id="analysis-from">
+                    </label>
+
+                    <label>
+                        To Date
+                        <input type="date" id="analysis-to">
+                    </label>
+
+                    <button class="secondary-btn"
+                            onclick="generateSampleAttendance()">
+                        Generate Sample Attendance
+                    </button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon blue">♙</div>
+                        <p>Total Students</p>
+                        <h2 id="analysis-total">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon green">✓</div>
+                        <p>Present Records</p>
+                        <h2 id="analysis-present">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon red">✕</div>
+                        <p>Absent Records</p>
+                        <h2 id="analysis-absent">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon orange">◷</div>
+                        <p>Overall Attendance</p>
+                        <h2 id="analysis-rate">0%</h2>
+                    </div>
+                </div>
+
+                <div class="panel-header">
+                    <div>
+                        <h2>Student-wise Attendance</h2>
+                        <p>Individual attendance percentages</p>
+                    </div>
+                    <button class="primary-btn" onclick="exportAnalysisCSV()">
+                        ↓ Export Analysis CSV
+                    </button>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Roll No.</th>
+                                <th>Student Name</th>
+                                <th>Present</th>
+                                <th>Absent</th>
+                                <th>Late</th>
+                                <th>Total Marked</th>
+                                <th>Attendance %</th>
+                            </tr>
+                        </thead>
+                        <tbody id="analysis-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- STUDENT MODAL -->
+<div class="modal-overlay" id="student-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 id="modal-title">Add New Student</h2>
+            <button class="close-btn" onclick="closeStudentModal()">×</button>
+        </div>
+
+        <form id="student-form">
+            <input type="hidden" id="edit-id">
+
+            <label>Roll Number</label>
+            <input type="text" id="roll-number" required>
+
+            <label>Student Name</label>
+            <input type="text" id="student-name" required>
+
+            <label>Email Address</label>
+            <input type="email" id="student-email" required>
+
+            <label>Class / Department</label>
+            <input type="text" id="student-class" required>
+
+            <div class="modal-actions">
+                <button type="button" class="secondary-btn"
+                        onclick="closeStudentModal()">Cancel</button>
+                <button type="submit" class="primary-btn">Save Student</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- XLSX library for Excel/CSV import -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>
